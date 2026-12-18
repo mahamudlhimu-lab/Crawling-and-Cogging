@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ক্রলিং, কগিং ও ডাবল-কেজ রোটর অ্যানিমেশন</title>
+<meta name="claude:search" content="Interactive animation with three tabs about induction motors. Crawling: 7th harmonic torque dip and a constant load torque that traps the motor near one seventh of synchronous speed. Cogging: stator and rotor teeth locking when slot numbers are equal. Double-cage rotor: current moving from the high resistance outer cage at start to the low resistance inner cage at running speed. Bengali labels, portrait and landscape layouts.">
+<style>
+:root{--tp:#1f1f1f;--ts:#5e5e5e;--bn:#efefef;--s1:#fff;--bd:#d1d1d1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tp:#ececec;--ts:#a8a8a8;--bn:#2a2a2a;--s1:#1a1a1a;--bd:#444;color-scheme:dark}}
+:root[data-theme="dark"]{--tp:#ececec;--ts:#a8a8a8;--bn:#2a2a2a;--s1:#1a1a1a;--bd:#444;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0 auto;max-width:1100px;padding:12px 14px;overflow-x:hidden;background:var(--s1);color:var(--tp);font:16px/1.6 system-ui,-apple-system,"Noto Sans Bengali","Segoe UI",sans-serif}
+h1{font-size:18px;font-weight:500;margin:0 0 8px}
+button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--bd);border-radius:999px;background:transparent;color:var(--tp)}
+button.act{background:#D85A30;border-color:#D85A30;color:#fff;font-weight:500}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.lb{font-size:13px;color:var(--ts)}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ts);margin:0 0 4px}
+.sl span{min-width:92px}.sl input{flex:1;min-width:80px}.sl b{min-width:40px;text-align:right;color:var(--tp);font-weight:500}
+.w{stroke:var(--ts);stroke-width:2.2;fill:none}
+.w.on{stroke:var(--c,#D85A30);stroke-dasharray:6 5}
+svg text{fill:var(--tp);font-size:13px;font-family:inherit}
+svg .ts{fill:var(--ts);font-size:11px}
+svg .th{font-weight:500;font-size:11px}
+.cap{font-size:13px;color:var(--ts);margin:1rem 0 4px}
+.box{background:var(--bn);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 0;line-height:1.7}
+.st{font-size:13px;font-weight:500;min-height:3.4em;margin:6px 0 4px}
+.sec{display:none}.sec.on{display:block}
+.pane1{position:sticky;top:0;z-index:5;background:var(--s1);padding:2px 0 6px;border-bottom:1px solid var(--bd)}
+.fit{display:block;margin:0 auto;width:100%;height:auto;max-height:40vh}
+@media (prefers-reduced-motion:no-preference){.w.on{animation:fl .6s linear infinite}}
+@keyframes fl{to{stroke-dashoffset:-11}}
+@media (orientation:landscape){
+ body{padding:8px 12px}
+ h1{font-size:15px;margin:0 0 4px}
+ .sec.on{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+ .pane1{display:contents}
+ .stage{grid-column:1;grid-row:1 / span 2;position:sticky;top:6px;max-height:calc(100vh - 80px)}
+ .ctl{grid-column:2;grid-row:1}
+ .pane2{grid-column:2;grid-row:2}
+ button{padding:4px 10px;font-size:13px}
+ .st{min-height:2.6em;font-size:12px;margin:4px 0}
+ .cap{margin-top:.6rem}
+}
+</style>
+</head>
+<body>
+<h1>ইন্ডাকশন মোটর: ক্রলিং, কগিং ও ডাবল-কেজ</h1>
+<div class="row"><button class="tb act" data-t="0">ক্রলিং</button><button class="tb" data-t="1">কগিং</button><button class="tb" data-t="2">ডাবল-কেজ</button></div>
+
+<!-- ক্রলিং -->
+<section class="sec on" id="s0">
+ <div class="pane1">
+  <div class="ctl">
+   <div class="row"><button id="c_go">স্টার্ট দাও</button><button id="c_rs">রিসেট</button><span class="lb">গতি: <b id="c_sp" style="color:var(--tp);font-weight:500">0</b>% Ns</span></div>
+   <label class="sl"><span>লোড টর্ক</span><input type="range" id="c_tl" min="10" max="60" value="40"><b id="c_tlv"></b></label>
+   <label class="sl"><span>7th হারমোনিক</span><input type="range" id="c_ep" min="5" max="35" value="25"><b id="c_epv"></b></label>
+   <p class="st" id="c_st"></p>
+  </div>
+  <svg class="fit stage" id="v0" viewBox="0 0 380 342" width="100%" role="img" aria-label="ঘূর্ণন ক্ষেত্র, রোটর ও টর্ক-গতি বক্ররেখা (Fig. 35.25)"></svg>
+ </div>
+ <div class="pane2">
+  <p class="cap">Fig. 35.25 ও 35.14 ক্রলিং</p>
+  <div class="box" id="c_rd"></div>
+  <div class="box" style="line-height:1.7">
+   স্টেটর ওয়াইন্ডিংয়ের ফ্লাক্স পুরো সাইন তরঙ্গ নয়। তাতে মূল তরঙ্গের সাথে 3rd, 5th, 7th হারমোনিক থাকে, যেগুলো Ns/3, Ns/5, Ns/7 গতিতে ঘোরে।<br>
+   n-তম হারমোনিকের সিনক্রোনাস গতি Ns/n। হারমোনিক টর্কের মান মূল টর্কের 1/n² অংশ (বইয়ের ফুটনোট)।<br>
+   3rd হারমোনিক কারেন্ট ভারসাম্যপূর্ণ 3-ফেজে থাকে না, তাই টর্ক দেয় না।<br>
+   5th: ফেজ পার্থক্য 5×120° = 600° = −120°। ক্ষেত্র উল্টো দিকে Ns/5 গতিতে ঘোরে। এর ব্রেকিং টর্ক ছোট, তাই উপেক্ষা করা হয়।<br>
+   7th: ফেজ পার্থক্য 7×120° = 2×360° + 120° = 120°। ক্ষেত্র সামনের দিকে Ns/7 গতিতে ঘোরে।<br>
+   মূল টর্ক ও 7th টর্ক যোগ করলে বক্ররেখায় একটা ডিপ হয়। 7th টর্ক 1/7 গতির ঠিক আগে সর্বোচ্চ ধনাত্মক, তারপর ঋণাত্মক।<br>
+   স্থির লোড টর্কের চেয়ে মোটরের টর্ক নিচে নামলে মোটর স্বাভাবিক গতিতে উঠতে পারে না। প্রায় 1/7 গতিতেই চলতে থাকে, এটাই ক্রলিং।
+  </div>
+  <p style="font-size:12px;color:var(--ts);margin:8px 0 0">বইয়ের Fig. 35.25 গুণগত চিত্র, কোনো সংখ্যা নেই। এখানে টর্ক আপেক্ষিক এককে আঁকা। বই বলেছে হারমোনিক টর্ক 1/n² (7th এর জন্য 1/49)। কিন্তু বিশেষ স্লট সংমিশ্রণে ডিপ খুব স্পষ্ট হতে পারে, তাই ডিপ দেখানোর জন্য ডিফল্ট হারমোনিক বড় রাখা হয়েছে। স্লাইডারে বদলে দেখতে পারো।</p>
+ </div>
+</section>
+
+<!-- কগিং -->
+<section class="sec" id="s1">
+ <div class="pane1">
+  <div class="ctl">
+   <div class="row"><button id="g_eq" class="act">S₂ = S₁ (12 ও 12)</button><button id="g_ne">S₂ ≠ S₁ (12 ও 11)</button><button id="g_au">ঘোরাও</button></div>
+   <label class="sl"><span>রোটর সরণ</span><input type="range" id="g_x" min="0" max="100" value="0"><b id="g_xv"></b></label>
+   <p class="st" id="g_st"></p>
+  </div>
+  <svg class="fit stage" id="v1" viewBox="0 0 380 290" width="100%" role="img" aria-label="স্টেটর ও রোটরের দাঁত এবং চুম্বকীয় লকিং"></svg>
+ </div>
+ <div class="pane2">
+  <p class="cap">35.15 কগিং বা ম্যাগনেটিক লকিং</p>
+  <div class="box" id="g_rd"></div>
+  <div class="box">
+   স্কুইরেল-কেজ মোটরের রোটর মাঝে মাঝে মোটেই স্টার্ট নেয় না, বিশেষ করে ভোল্টেজ কম থাকলে।<br>
+   স্টেটর দাঁত S₁ আর রোটর দাঁত S₂ সমান হলে স্টেটর ও রোটরের দাঁতের মধ্যে চুম্বকীয় লকিং হয়। তাই একে টিথ-লকিংও বলে।<br>
+   চুম্বকীয় পথের রিলাক্ট্যান্স সবচেয়ে কম হয় যখন দুই দাঁত মুখোমুখি থাকে। ওই অবস্থানে রোটর আটকে থাকতে চায়।<br>
+   সমাধান: রোটর স্লটের সংখ্যা স্টেটর স্লটের সংখ্যার সাথে মৌলিক (prime) করা।
+  </div>
+  <p style="font-size:12px;color:var(--ts);margin:8px 0 0">বইয়ের এই অংশে কোনো ডায়াগ্রাম নেই। দাঁতের সংখ্যা (12 ও 11) আর L এর হিসাব বোঝার জন্য আমার সরলীকৃত মডেল। L = সব স্টেটর দাঁতের মুখোমুখি থাকার গড় মান (1 মানে সম্পূর্ণ মুখোমুখি)।</p>
+ </div>
+</section>
+
+<!-- ডাবল-কেজ -->
+<section class="sec" id="s2">
+ <div class="pane1">
+  <div class="ctl">
+   <div class="row"><button id="d_go">স্টার্ট দাও</button><button id="d_rs">রিসেট</button><span class="lb">স্লিপ: <b id="d_s" style="color:var(--tp);font-weight:500">100</b>%</span></div>
+   <label class="sl"><span>গতি (% Ns)</span><input type="range" id="d_sp" min="0" max="98" value="0"><b id="d_spv"></b></label>
+   <p class="st" id="d_st"></p>
+  </div>
+  <svg class="fit stage" id="v2" viewBox="0 0 380 364" width="100%" role="img" aria-label="ডাবল-কেজ রোটরের আউটার ও ইনার কেজ (Fig. 35.26)"></svg>
+ </div>
+ <div class="pane2">
+  <p class="cap">Fig. 35.26 ডাবল-কেজ রোটর</p>
+  <div class="box" id="d_rd"></div>
+  <div class="box">
+   আউটার কেজ: রোধ বেশি (High R), রিঅ্যাক্ট্যান্স কম (Low X)।<br>
+   ইনার কেজ: রোধ কম (Low R), রিঅ্যাক্ট্যান্স বেশি (High X)।<br>
+   স্টার্টে রোটর ফ্রিকোয়েন্সি বেশি, তাই ইনার কেজের রিঅ্যাক্ট্যান্স কারেন্ট আটকে দেয়। কারেন্ট বেশি যায় আউটার কেজে, ফলে স্টার্টিং টর্ক ভালো হয়।<br>
+   গতি বাড়লে রোটর ফ্রিকোয়েন্সি কমে, রিঅ্যাক্ট্যান্স ছোট হয়। তখন কারেন্ট কম-রোধের ইনার কেজে যায়, ফলে চলার সময় লস কম।
+  </div>
+  <p style="font-size:12px;color:var(--ts);margin:8px 0 0">বইয়ের পাতায় শুধু ছবিতে R ও X এর লেবেল আছে। কারেন্ট ভাগের হিসাব আমার সরলীকৃত মডেল: আউটার R = 0.6, X = 0.3 এবং ইনার R = 0.1, X = 2.0 (আপেক্ষিক মান, উদাহরণ)। দুই কেজ সমান্তরালে, রিঅ্যাক্ট্যান্স স্লিপের সাথে কমে।</p>
+ </div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const tx=(p,x,y,s,c,a)=>{const e=mk('text',{x:x,y:y,class:c||'ts'},p);if(a)e.setAttribute('text-anchor',a);e.textContent=s;return e};
+const pl=(p,pts,col,w,dash,op)=>mk('polyline',{points:pts,fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round','stroke-dasharray':dash||'none',opacity:op||1},p);
+let cur=0;
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{cur=+b.dataset.t;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('act',x===b));document.querySelectorAll('.sec').forEach((s,i)=>s.classList.toggle('on',i===cur))});
+
+/* ===== 1. ক্রলিং ===== */
+const v0=$('v0'),C={n:0,run:false,aF:0,aR:0,TL:.4,ep:.25},sm=.2,sm7=.12,CX0=80,CY0=76;
+const T1=n=>{const s=1-n;return s<=0?0:2*s*sm/(s*s+sm*sm)};
+const T7=(n,e)=>{const s=1-7*n;return e*2*s*sm7/(s*s+sm7*sm7)};
+const Tt=n=>T1(n)+T7(n,C.ep);
+const X0=n=>44+n*318,Y0=t=>170+(1.15-t)*95.17;
+mk('circle',{cx:CX0,cy:CY0,r:60,fill:'var(--bn)',stroke:'var(--ts)','stroke-width':2},v0);
+mk('circle',{cx:CX0,cy:CY0,r:26,fill:'var(--s1)',stroke:'var(--ts)','stroke-width':1.5},v0);
+const mkA=(col,w,dash)=>{const l=mk('line',{x1:CX0,y1:CY0,x2:CX0,y2:CY0,stroke:col,'stroke-width':w,'stroke-linecap':'round'},v0);if(dash)l.setAttribute('stroke-dasharray','4 3');return{l:l,d:mk('circle',{r:4.5,fill:col},v0)}};
+const aF=mkA('#D85A30',3),a7=mkA('#1D9E75',3),a5=mkA('#888780',2,true),aR=mkA('#378ADD',3);
+const setA=(o,deg,L)=>{const r=deg*Math.PI/180,x=CX0+L*Math.sin(r),y=CY0-L*Math.cos(r);o.l.setAttribute('x2',x);o.l.setAttribute('y2',y);o.d.setAttribute('cx',x);o.d.setAttribute('cy',y)};
+[['#D85A30',32,'মূল: Ns, ঘড়ির দিকে'],['#1D9E75',60,'7th: Ns/7, একই দিকে'],['#888780',88,'5th: Ns/5, উল্টো দিকে (নগণ্য)']].forEach(([c,y,t])=>{mk('line',{x1:150,y1:y-4,x2:166,y2:y-4,stroke:c,'stroke-width':3},v0);tx(v0,172,y,t,'th')});
+mk('line',{x1:150,y1:110,x2:166,y2:110,stroke:'#378ADD','stroke-width':3},v0);const tR=tx(v0,172,114,'','th');
+const hint=tx(v0,190,148,'','th','middle');hint.style.fill='#D85A30';
+/* chart */
+mk('rect',{x:44,y:170,width:318,height:138,fill:'none',stroke:'var(--bd)'},v0);
+mk('line',{x1:44,y1:Y0(0),x2:362,y2:Y0(0),stroke:'var(--ts)','stroke-width':1,'stroke-dasharray':'2 3'},v0);
+mk('line',{x1:X0(1/7),y1:170,x2:X0(1/7),y2:308,stroke:'#1D9E75','stroke-width':1,'stroke-dasharray':'4 4'},v0);
+tx(v0,X0(1/7)+3,182,'Ns/7');
+[0,.2,.4,.6,.8,1].forEach(v=>tx(v0,X0(v),321,Math.round(v*100),'ts','middle'));
+tx(v0,203,337,'গতি (% Ns) →','ts','middle');tx(v0,40,178,'টর্ক','ts','end');tx(v0,40,Y0(0)+4,'0','ts','end');
+[['#D85A30',44,'ফল-টর্ক',0],['#378ADD',112,'মূল',1],['#1D9E75',160,'7th',0],['#888780',206,'লোড',1]].forEach(([c,x,t,d])=>{const l=mk('line',{x1:x,y1:162,x2:x+14,y2:162,stroke:c,'stroke-width':d?2:3},v0);if(d)l.setAttribute('stroke-dasharray','4 3');tx(v0,x+18,166,t)});
+const p1=pl(v0,'','#378ADD',2,'5 4'),p7=pl(v0,'','#1D9E75',2),pt=pl(v0,'','#D85A30',3.2);
+const lL=mk('line',{x1:44,x2:362,stroke:'#888780','stroke-width':1.8,'stroke-dasharray':'6 4'},v0);
+const ring=mk('circle',{r:11,class:'w',style:'--c:#D85A30;stroke-width:2'},v0),dot=mk('circle',{r:5,fill:'#D85A30'},v0),crT=tx(v0,0,0,'ক্রলিং','th');crT.style.fill='#D85A30';
+function curves(){let a='',b='',c='';for(let i=0;i<=200;i++){const n=i/200;a+=X0(n)+','+Y0(T1(n))+' ';b+=X0(n)+','+Y0(T7(n,C.ep))+' ';c+=X0(n)+','+Y0(Tt(n))+' '}p1.setAttribute('points',a);p7.setAttribute('points',b);pt.setAttribute('points',c);lL.setAttribute('y1',Y0(C.TL));lL.setAttribute('y2',Y0(C.TL));$('c_tlv').textContent=C.TL.toFixed(2);$('c_epv').textContent=C.ep.toFixed(2)}
+curves();
+$('c_tl').oninput=e=>{C.TL=+e.target.value/100;curves()};$('c_ep').oninput=e=>{C.ep=+e.target.value/100;curves()};
+$('c_go').onclick=()=>{C.run=true};$('c_rs').onclick=()=>{C.run=false;C.n=0};
+function tick0(){
+  let t=Tt(C.n),a=t-C.TL;
+  if(C.run&&!(C.n<=0.0005&&a<=0))C.n=Math.min(1,Math.max(0,C.n+0.0092*a));
+  t=Tt(C.n);a=t-C.TL;
+  C.aF+=6;C.aR+=C.n*6;
+  setA(aF,C.aF%360,52);setA(a7,(C.aF/7)%360,44);setA(a5,(-C.aF/5)%360,36);setA(aR,C.aR%360,20);
+  const stuck=C.run&&Math.abs(a)<0.004&&C.n>0.02&&C.n<0.6,x=X0(C.n),y=Y0(t);
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.classList.toggle('on',stuck);ring.style.opacity=stuck?1:0;
+  crT.setAttribute('x',x+12);crT.setAttribute('y',y-10);crT.style.display=stuck?'':'none';
+  tR.textContent='রোটর: n = '+Math.round(C.n*100)+'% Ns';
+  hint.textContent=Math.abs(C.n-1/7)<0.025?'রোটর প্রায় 7th ক্ষেত্রের গতিতে (Ns/7 ≈ 14.3%)':'';
+  $('c_sp').textContent=Math.round(C.n*100);
+  let m;
+  if(!C.run&&C.n<0.001)m='"স্টার্ট দাও" চাপো। লোড টর্ক ও 7th হারমোনিক বদলে দেখো।';
+  else if(C.n<=0.0005&&a<=0)m='লোড টর্ক স্টার্টিং টর্কের চেয়ে বেশি, মোটর স্টার্টই নিচ্ছে না। লোড কমাও।';
+  else if(stuck)m='ক্রলিং! ফল-টর্ক লোড টর্কের সমান হয়ে গেছে, মোটর প্রায় '+Math.round(C.n*100)+'% Ns এ আটকে। লোড টর্ক ডিপের নিচে নামালে মোটর উঠে যাবে।';
+  else if(C.n>0.9)m='মোটর স্বাভাবিক গতিতে পৌঁছেছে।';
+  else m='মোটর গতি বাড়াচ্ছে। যতক্ষণ ফল-টর্ক লোডের উপরে ততক্ষণ ত্বরণ চলে।';
+  $('c_st').textContent=m;
+  $('c_rd').innerHTML='গতি n = <b style="font-weight:500">'+(C.n*100).toFixed(1)+'% Ns</b><br>ফল-টর্ক = <b style="font-weight:500">'+t.toFixed(2)+'</b> (আপেক্ষিক), লোড টর্ক = '+C.TL.toFixed(2)+'<br>'+(a>0.004?'টর্ক > লোড: মোটর ত্বরিত হচ্ছে':'টর্ক ≈ লোড বা তার কম: ত্বরণ নেই');
+}
+
+/* ===== 2. কগিং ===== */
+const v1=$('v1'),G={mode:'eq',x:0,auto:false},N1=12,W=340,ps=W/N1;
+function dInfo(x,N2){const pr=W/N2,sh=x*pr,res=[];for(let i=0;i<N1;i++){const c=(i+.5)*ps;let best=1e9,bj=0;for(let j=0;j<N2;j++){const r=((j+.5)*pr+sh)%W,d=((r-c+W/2)%W+W)%W-W/2;if(Math.abs(d)<Math.abs(best)){best=d;bj=j}}res.push({d:best,j:bj,c:Math.cos(2*Math.PI*best/ps)})}return res}
+const Lc=(x,N2)=>dInfo(x,N2).reduce((s,r)=>s+r.c,0)/N1;
+mk('rect',{x:20,y:26,width:340,height:10,fill:'var(--bn)',stroke:'var(--ts)'},v1);mk('rect',{x:20,y:94,width:340,height:10,fill:'var(--bn)',stroke:'var(--ts)'},v1);
+tx(v1,190,16,'স্টেটর (S₁ = 12 দাঁত)','ts','middle');tx(v1,190,120,'রোটর (S₂ = 12 বা 11 দাঁত)','ts','middle');
+const sT=[],fL=[],rT=[];
+for(let i=0;i<N1;i++){const cx=20+(i+.5)*ps;sT.push(mk('rect',{x:cx-7,y:36,width:14,height:24,rx:2,fill:'var(--ts)'},v1));fL.push(mk('line',{x1:cx,y1:60,x2:cx,y2:70,stroke:'#D85A30','stroke-width':4,'stroke-linecap':'round'},v1));rT.push(mk('rect',{y:70,width:14,height:24,rx:2,fill:'var(--ts)'},v1))}
+/* graph */
+mk('rect',{x:40,y:140,width:320,height:110,fill:'none',stroke:'var(--bd)'},v1);mk('line',{x1:40,y1:195,x2:360,y2:195,stroke:'var(--ts)','stroke-width':1,'stroke-dasharray':'2 3'},v1);
+tx(v1,36,148,'+1','ts','end');tx(v1,36,199,'0','ts','end');tx(v1,36,248,'−1','ts','end');tx(v1,8,136,'L (দাঁতের মুখোমুখি ভাব)');
+tx(v1,200,266,'রোটর সরণ (রোটরের এক দাঁত-পিচের অংশ) →','ts','middle');tx(v1,40,260,'0','ts','middle');tx(v1,360,260,'1','ts','middle');
+const GX=x=>40+x*320,GY=l=>195-l*50,cvE=[],cvN=[];let sE='',sN='';
+for(let i=0;i<=60;i++){const x=i/60;cvE.push(Lc(x,12));cvN.push(Lc(x,11));sE+=GX(x)+','+GY(cvE[i])+' ';sN+=GX(x)+','+GY(cvN[i])+' '}
+const pE=pl(v1,sE,'#D85A30',3),pN=pl(v1,sN,'#1D9E75',3),gd=mk('circle',{r:5,fill:'var(--tp)'},v1);
+const rng=a=>Math.max(...a)-Math.min(...a);
+function setG(m){G.mode=m;$('g_eq').classList.toggle('act',m==='eq');$('g_ne').classList.toggle('act',m==='ne')}
+$('g_eq').onclick=()=>setG('eq');$('g_ne').onclick=()=>setG('ne');
+$('g_au').onclick=()=>{G.auto=!G.auto;$('g_au').classList.toggle('act',G.auto);$('g_au').textContent=G.auto?'থামাও':'ঘোরাও'};
+$('g_x').oninput=e=>{G.x=+e.target.value/100;G.auto=false;$('g_au').classList.remove('act');$('g_au').textContent='ঘোরাও'};
+function tick1(){
+  if(G.auto){G.x=(G.x+0.004)%1;$('g_x').value=Math.round(G.x*100)}
+  const N2=G.mode==='eq'?12:11,pr=W/N2,sh=G.x*pr,inf=dInfo(G.x,N2),hl=new Set();
+  inf.forEach((r,i)=>{const on=r.c>0.8;sT[i].setAttribute('fill',on?'#D85A30':'var(--ts)');fL[i].setAttribute('opacity',Math.pow(Math.max(0,r.c),2));if(on)hl.add(r.j)});
+  rT.forEach((e,j)=>{if(j>=N2){e.style.display='none';return}e.style.display='';const r=((j+.5)*pr+sh)%W;e.setAttribute('x',20+r-7);e.setAttribute('fill',hl.has(j)?'#D85A30':'var(--ts)')});
+  const L=inf.reduce((s,r)=>s+r.c,0)/N1,arr=G.mode==='eq'?cvE:cvN;
+  pE.setAttribute('opacity',G.mode==='eq'?1:.3);pN.setAttribute('opacity',G.mode==='ne'?1:.3);
+  gd.setAttribute('cx',GX(G.x));gd.setAttribute('cy',GY(L));$('g_xv').textContent=Math.round(G.x*100)+'%';
+  const amp=rng(arr);
+  $('g_st').textContent=G.mode==='eq'?'S₂ = S₁: সব দাঁত একসাথে মুখোমুখি হয় বা একসাথে সরে যায়। রোটর নির্দিষ্ট অবস্থানে আটকে যেতে চায়।':'S₂ ≠ S₁ (মৌলিক): দাঁতগুলো এক এক করে মুখোমুখি হয়, তাই লকিং-টান ছড়িয়ে যায়।';
+  $('g_rd').innerHTML='L এখন = <b style="font-weight:500">'+L.toFixed(2)+'</b><br>পুরো সরণে L এর ওঠানামা (max − min) = <b style="font-weight:500">'+amp.toFixed(2)+'</b><br>'+(G.mode==='eq'?'ওঠানামা বড়: রোটরের আটকে যাওয়ার প্রবণতা বেশি (কগিং)।':'ওঠানামা ছোট: আটকে যাওয়ার প্রবণতা অনেক কম।');
+}
+
+/* ===== 3. ডাবল-কেজ ===== */
+const v2=$('v2'),D={sp:0,run:false},Ro=.6,Xo=.3,Ri=.1,Xi=2;
+function shr(s){const Io=1/Math.hypot(Ro,s*Xo),Ii=1/Math.hypot(Ri,s*Xi);return{o:Io/(Io+Ii),i:Ii/(Io+Ii),to:Io*Io*Ro,ti:Ii*Ii*Ri}}
+mk('rect',{x:20,y:44,width:340,height:130,fill:'var(--bn)',stroke:'var(--ts)','stroke-width':2},v2);
+tx(v2,190,38,'স্টেটরের দিক (ঘূর্ণন ক্ষেত্র)','ts','middle');
+const CXS=[80,190,300],cO=[],cI=[],rO=[],rI=[];
+CXS.forEach(x=>{mk('rect',{x:x-3,y:62,width:6,height:70,fill:'var(--s1)',stroke:'none'},v2);mk('circle',{cx:x,cy:62,r:13,fill:'var(--s1)',stroke:'var(--ts)','stroke-width':1.5},v2);mk('circle',{cx:x,cy:132,r:18,fill:'var(--s1)',stroke:'var(--ts)','stroke-width':1.5},v2);mk('rect',{x:x-3,y:66,width:6,height:62,fill:'var(--s1)',stroke:'none'},v2);
+  rO.push(mk('circle',{cx:x,cy:62,r:16,class:'w',style:'--c:#D85A30'},v2));rI.push(mk('circle',{cx:x,cy:132,r:22,class:'w',style:'--c:#378ADD'},v2));
+  cO.push(mk('circle',{cx:x,cy:62,r:9,fill:'#D85A30'},v2));cI.push(mk('circle',{cx:x,cy:132,r:13,fill:'#378ADD'},v2))});
+const l1=tx(v2,8,16,'আউটার কেজ: High R, Low X','th');l1.style.fill='#D85A30';mk('line',{x1:60,y1:20,x2:73,y2:53,stroke:'#D85A30','stroke-width':1.2},v2);
+const l2=tx(v2,8,196,'ইনার কেজ: Low R, High X','th');l2.style.fill='#378ADD';mk('line',{x1:50,y1:186,x2:70,y2:146,stroke:'#378ADD','stroke-width':1.2},v2);
+tx(v2,8,216,'আউটার কেজে কারেন্ট');tx(v2,8,236,'ইনার কেজে কারেন্ট');
+mk('rect',{x:120,y:205,width:190,height:14,rx:4,fill:'var(--bn)'},v2);mk('rect',{x:120,y:225,width:190,height:14,rx:4,fill:'var(--bn)'},v2);
+const bO=mk('rect',{x:120,y:205,width:0,height:14,rx:4,fill:'#D85A30'},v2),bI=mk('rect',{x:120,y:225,width:0,height:14,rx:4,fill:'#378ADD'},v2),vO=tx(v2,316,216,''),vI=tx(v2,316,236,'');
+const tq=tx(v2,190,254,'','ts','middle');
+mk('rect',{x:40,y:262,width:320,height:80,fill:'none',stroke:'var(--bd)'},v2);
+const DX=p=>40+p/100*320,DY=f=>342-f*80;let sO='',sI='';
+for(let p=0;p<=98;p+=2){const s=Math.max(.02,1-p/100),r=shr(s);sO+=DX(p)+','+DY(r.o)+' ';sI+=DX(p)+','+DY(r.i)+' '}
+pl(v2,sO,'#D85A30',2.5);pl(v2,sI,'#378ADD',2.5);
+const dO=mk('circle',{r:4.5,fill:'#D85A30'},v2),dI=mk('circle',{r:4.5,fill:'#378ADD'},v2),dl=mk('line',{y1:262,y2:342,stroke:'var(--tp)','stroke-width':1,'stroke-dasharray':'3 3'},v2);
+[0,25,50,75,100].forEach(p=>tx(v2,DX(p),354,p,'ts','middle'));tx(v2,370,360,'গতি (% Ns)','ts','end');tx(v2,36,268,'100%','ts','end');
+$('d_go').onclick=()=>{D.run=true;if(D.sp>=98)D.sp=0};$('d_rs').onclick=()=>{D.run=false;D.sp=0};
+$('d_sp').oninput=e=>{D.sp=+e.target.value;D.run=false};
+function tick2(){
+  if(D.run){D.sp+=0.3;if(D.sp>=98){D.sp=98;D.run=false}}
+  const s=Math.max(.02,1-D.sp/100),r=shr(s);
+  [rO,rI].forEach((a,k)=>a.forEach(e=>{const f=k?r.i:r.o;e.setAttribute('stroke-width',1+6*f);e.classList.toggle('on',f>0.2);e.style.opacity=f>0.2?1:0.15}));
+  cO.forEach(e=>e.setAttribute('opacity',.25+.75*r.o));cI.forEach(e=>e.setAttribute('opacity',.25+.75*r.i));
+  bO.setAttribute('width',190*r.o);bI.setAttribute('width',190*r.i);vO.textContent=Math.round(r.o*100)+'%';vI.textContent=Math.round(r.i*100)+'%';
+  const ts=r.to+r.ti;tq.textContent='টর্কে অবদান (I²R): আউটার '+Math.round(r.to/ts*100)+'% | ইনার '+Math.round(r.ti/ts*100)+'%';
+  dO.setAttribute('cx',DX(D.sp));dO.setAttribute('cy',DY(r.o));dI.setAttribute('cx',DX(D.sp));dI.setAttribute('cy',DY(r.i));dl.setAttribute('x1',DX(D.sp));dl.setAttribute('x2',DX(D.sp));
+  $('d_s').textContent=Math.round(s*100);$('d_sp').value=Math.round(D.sp);$('d_spv').textContent=Math.round(D.sp)+'%';
+  $('d_st').textContent=s>0.7?'স্টার্টের কাছে: রোটর ফ্রিকোয়েন্সি বেশি। কারেন্টের বেশির ভাগ আউটার কেজে (High R), তাই স্টার্টিং টর্ক ভালো।':s<0.15?'চলার সময়: রোটর ফ্রিকোয়েন্সি কম। কারেন্ট ইনার কেজে (Low R), তাই লস কম ও দক্ষতা ভালো।':'মাঝামাঝি: কারেন্ট আউটার থেকে ইনার কেজে সরে যাচ্ছে।';
+  $('d_rd').innerHTML='স্লিপ s = <b style="font-weight:500">'+(s*100).toFixed(0)+'%</b><br>আউটার কেজে কারেন্ট = '+Math.round(r.o*100)+'%, ইনার কেজে = '+Math.round(r.i*100)+'%<br>টর্কে অবদান: আউটার '+Math.round(r.to/ts*100)+'%, ইনার '+Math.round(r.ti/ts*100)+'%';
+}
+const T=[tick0,tick1,tick2];
+function loop(){T[cur]();requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
